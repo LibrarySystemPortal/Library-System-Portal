@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة مكتبة | Library Management System</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #fff;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* كروت الإحصائيات */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .stat-card .num {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-top: 8px;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    /* شريط البحث والفلترة وزرار الإضافة */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.92rem;
+      outline: none;
+      background: #fff;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    .toolbar input {
+      flex: 2;
+      min-width: 200px;
+    }
+
+    .toolbar select {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus,
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      margin: 2px;
+      border-radius: 7px;
+    }
+
+    .btn-borrow { background: #e0f2fe; color: #0369a1; }
+    .btn-return { background: #dcfce7; color: #15803d; }
+    .btn-complete { background: #fef3c7; color: #b45309; }
+    .btn-edit { background: #f1f5f9; color: #334155; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; }
+
+    /* الجدول */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge-available { background: #dcfce7; color: #166534; }
+    .badge-borrowed { background: #fee2e2; color: #991b1b; }
+    .badge-completed { background: #dbeafe; color: #1e40af; margin-right: 4px; }
+
+    .empty-msg {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+    }
+
+    /* نافذة منبثقة شيك للإضافة والتعديل (Modal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>نظام إدارة مكتبة</h1>
+    <p>نظام متكامل لإدارة الكتب، عمليات الاستعارة والإرجاع، والبحث الفوري</p>
+  </header>
+
+  <div class="container">
+    <!-- كروت الإحصائيات -->
+    <div class="stats">
+      <div class="stat-card">
+        <h3>إجمالي الكتب</h3>
+        <div class="num" id="totalBooks">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>الكتب المتاحة</h3>
+        <div class="num" style="color: var(--success);" id="availableBooks">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>الكتب المستعارة</h3>
+        <div class="num" style="color: var(--danger);" id="borrowedBooks">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>مكتملة القراءة/المراجعة</h3>
+        <div class="num" style="color: var(--warning);" id="completedBooks">0</div>
+      </div>
+    </div>
+
+    <!-- كارت الجدول الرئيسي -->
+    <div class="card">
+      <div class="card-header">
+        <h2>سجل الكتب والعمليات</h2>
+        <button type="button" class="btn btn-primary" onclick="openAddModal()">+ إضافة كتاب جديد</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="ابحث برقم الكتاب (ID) أو العنوان أو المؤلف..." oninput="renderBooks()" />
+        <select id="filterStatus" onchange="renderBooks()">
+          <option value="all">عرض كل الكتب (Display All)</option>
+          <option value="available">الكتب المتاحة فقط</option>
+          <option value="borrowed">الكتب المستعارة (Borrowed Books)</option>
+          <option value="completed">المكتملة (Completed)</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>العنوان</th>
+              <th>المؤلف</th>
+              <th>الحالة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="booksTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة منبثقة لإضافة أو تعديل كتاب -->
+  <div class="modal-backdrop" id="bookModal" onclick="handleBackdropClick(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="formTitle">إضافة كتاب جديد</h2>
+        <button type="button" class="close-btn" onclick="closeModal()">&times;</button>
+      </div>
+
+      <form id="bookForm">
+        <input type="hidden" id="editModeId" value="" />
+        <div class="form-group">
+          <label for="bookId">رقم الكتاب (ID)</label>
+          <input type="text" id="bookId" placeholder="مثال: 101" required />
+        </div>
+        <div class="form-group">
+          <label for="bookTitle">عنوان الكتاب (Title)</label>
+          <input type="text" id="bookTitle" placeholder="مثال: Clean Code" required />
+        </div>
+        <div class="form-group">
+          <label for="bookAuthor">اسم المؤلف (Author)</label>
+          <input type="text" id="bookAuthor" placeholder="مثال: Robert C. Martin" required />
+        </div>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">حفظ الكتاب</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const defaultBooks = [
+      { id: "101", title: "Clean Code", author: "Robert C. Martin", borrowed: false, borrower: "", completed: true },
+      { id: "102", title: "Introduction to Algorithms", author: "Thomas H. Cormen", borrowed: true, borrower: "أحمد علي", completed: false },
+      { id: "103", title: "Design Patterns", author: "Erich Gamma", borrowed: false, borrower: "", completed: false }
+    ];
+
+    let books = JSON.parse(localStorage.getItem("library_books_v1")) || defaultBooks;
+
+    function saveToStorage() {
+      localStorage.setItem("library_books_v1", JSON.stringify(books));
+    }
+
+    function openAddModal() {
+      document.getElementById("bookForm").reset();
+      document.getElementById("editModeId").value = "";
+      document.getElementById("formTitle").innerText = "إضافة كتاب جديد";
+      document.getElementById("submitBtn").innerText = "حفظ الكتاب";
+      document.getElementById("bookModal").classList.add("show");
+      setTimeout(() => document.getElementById("bookId").focus(), 50);
+    }
+
+    function closeModal() {
+      document.getElementById("bookModal").classList.remove("show");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "bookModal") {
+        closeModal();
+      }
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeModal();
+    });
+
+    // 1. Add Book & 7. Update Book
+    document.getElementById("bookForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = document.getElementById("bookId").value.trim();
+      const title = document.getElementById("bookTitle").value.trim();
+      const author = document.getElementById("bookAuthor").value.trim();
+      const editId = document.getElementById("editModeId").value;
+
+      if (editId) {
+        const duplicate = books.some(b => b.id === id && b.id !== editId);
+        if (duplicate) {
+          alert("رقم الكتاب (ID) مستخدم لكتاب آخر! اختر رقماً مختلفاً.");
+          return;
+        }
+        const index = books.findIndex(b => b.id === editId);
+        if (index !== -1) {
+          books[index].id = id;
+          books[index].title = title;
+          books[index].author = author;
+        }
+      } else {
+        if (books.some(b => b.id === id)) {
+          alert("رقم الكتاب (ID) موجود بالفعل! اختر رقماً آخر.");
+          return;
+        }
+        books.push({ id, title, author, borrowed: false, borrower: "", completed: false });
+      }
+
+      saveToStorage();
+      renderBooks();
+      closeModal();
+    });
+
+    function editBook(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      document.getElementById("bookId").value = book.id;
+      document.getElementById("bookTitle").value = book.title;
+      document.getElementById("bookAuthor").value = book.author;
+      document.getElementById("editModeId").value = book.id;
+      document.getElementById("formTitle").innerText = "تعديل بيانات الكتاب";
+      document.getElementById("submitBtn").innerText = "تحديث البيانات";
+      document.getElementById("bookModal").classList.add("show");
+    }
+
+    // 2. Delete Book
+    function deleteBook(id) {
+      if (confirm("هل أنت متأكد من حذف هذا الكتاب؟")) {
+        books = books.filter(b => b.id !== id);
+        saveToStorage();
+        renderBooks();
+      }
+    }
+
+    // 3. Mark Completed
+    function toggleCompleted(id) {
+      const book = books.find(b => b.id === id);
+      if (book) {
+        book.completed = !book.completed;
+        saveToStorage();
+        renderBooks();
+      }
+    }
+
+    // 8. Borrow Book
+    function borrowBook(id) {
+      const book = books.find(b => b.id === id);
+      if (!book) return;
+      const borrowerName = prompt("أدخل اسم المستعير:");
+      if (borrowerName && borrowerName.trim() !== "") {
+        book.borrowed = true;
+        book.borrower = borrowerName.trim();
+        saveToStorage();
+        renderBooks();
+      }
+    }
+
+    // 9. Return Book
+    function returnBook(id) {
+      const book = books.find(b => b.id === id);
+      if (book) {
+        book.borrowed = false;
+        book.borrower = "";
+        saveToStorage();
+        renderBooks();
+      }
+    }
+
+    // 4, 5, 6, 10. Display, Search by ID/Title, Filter Borrowed
+    function renderBooks() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filter = document.getElementById("filterStatus").value;
+      const tbody = document.getElementById("booksTableBody");
+
+      document.getElementById("totalBooks").innerText = books.length;
+      document.getElementById("borrowedBooks").innerText = books.filter(b => b.borrowed).length;
+      document.getElementById("availableBooks").innerText = books.filter(b => !b.borrowed).length;
+      document.getElementById("completedBooks").innerText = books.filter(b => b.completed).length;
+
+      const filtered = books.filter(book => {
+        const matchesQuery =
+          book.id.toLowerCase().includes(query) ||
+          book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query);
+
+        if (filter === "available") return matchesQuery && !book.borrowed;
+        if (filter === "borrowed") return matchesQuery && book.borrowed;
+        if (filter === "completed") return matchesQuery && book.completed;
+        return matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">لا توجد كتب مطابقة للبحث الحالي</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(book => `
+        <tr>
+          <td><strong>#${book.id}</strong></td>
+          <td>${book.title}</td>
+          <td>${book.author}</td>
+          <td>
+            ${book.borrowed
+              ? `<span class="badge badge-borrowed">مستعار (${book.borrower})</span>`
+              : `<span class="badge badge-available">متاح</span>`
+            }
+            ${book.completed ? `<span class="badge badge-completed">مكتمل ✓</span>` : ""}
+          </td>
+          <td>
+            ${!book.borrowed
+              ? `<button class="btn btn-sm btn-borrow" onclick="borrowBook('${book.id}')">استعارة</button>`
+              : `<button class="btn btn-sm btn-return" onclick="returnBook('${book.id}')">إرجاع</button>`
+            }
+            <button class="btn btn-sm btn-complete" onclick="toggleCompleted('${book.id}')">
+              ${book.completed ? "إلغاء الاكتمال" : "إكمال"}
+            </button>
+            <button class="btn btn-sm btn-edit" onclick="editBook('${book.id}')">تعديل</button>
+            <button class="btn btn-sm btn-delete" onclick="deleteBook('${book.id}')">حذف</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    renderBooks();
+  </script>
+</body>
+</html>
